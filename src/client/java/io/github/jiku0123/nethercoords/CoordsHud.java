@@ -22,7 +22,6 @@ public final class CoordsHud {
 	private static final int PADDING = 3;
 	private static final int LINE_SPACING = 2;
 
-	private static final int BACKGROUND_COLOR = 0x90000000;
 	private static final int OVERWORLD_COLOR = 0xFF55FF55; // 緑
 	private static final int NETHER_COLOR = 0xFFFF5555;    // 赤
 	private static final int OTHER_COLOR = 0xFFFFFFFF;     // 白
@@ -38,7 +37,8 @@ public final class CoordsHud {
 		LocalPlayer player = mc.player;
 		if (player == null || mc.level == null || mc.gui.hud.isHidden()) return;
 
-		List<Line> lines = buildLines(player, mc.level.dimension());
+		NetherCoordsConfig.Data config = NetherCoordsConfig.get();
+		List<Line> lines = buildLines(player, mc.level.dimension(), config);
 		Font font = mc.font;
 
 		int width = 0;
@@ -49,10 +49,11 @@ public final class CoordsHud {
 
 		int boxWidth = width + PADDING * 2;
 		int boxHeight = height + PADDING * 2;
-		NetherCoordsConfig.Data config = NetherCoordsConfig.get();
 		int x = computeX(config, graphics.guiWidth(), boxWidth);
 		int y = computeY(config, graphics.guiHeight(), boxHeight);
-		graphics.fill(x, y, x + boxWidth, y + boxHeight, BACKGROUND_COLOR);
+		if (config.backgroundArgb() != 0) {
+			graphics.fill(x, y, x + boxWidth, y + boxHeight, config.backgroundArgb());
+		}
 
 		int textY = y + PADDING;
 		for (Line line : lines) {
@@ -86,30 +87,34 @@ public final class CoordsHud {
 		return Math.max(0, Math.min(value, Math.max(0, max)));
 	}
 
-	private static List<Line> buildLines(LocalPlayer player, ResourceKey<Level> dimension) {
+	private static List<Line> buildLines(LocalPlayer player, ResourceKey<Level> dimension, NetherCoordsConfig.Data config) {
 		double px = player.getX();
 		double pz = player.getZ();
 		int y = player.getBlockY();
 		List<Line> lines = new ArrayList<>(2);
 
 		if (dimension == Level.OVERWORLD) {
-			lines.add(new Line(coords("hud.nethercoords.overworld", floor(px), y, floor(pz)), OVERWORLD_COLOR));
-			lines.add(new Line(coords("hud.nethercoords.nether",
+			lines.add(new Line(coords(config, "hud.nethercoords.overworld", floor(px), y, floor(pz)), OVERWORLD_COLOR));
+			lines.add(new Line(coords(config, "hud.nethercoords.nether",
 					floor(px / NETHER_SCALE), y, floor(pz / NETHER_SCALE)), DIM_COLOR));
 		} else if (dimension == Level.NETHER) {
-			lines.add(new Line(coords("hud.nethercoords.overworld",
+			lines.add(new Line(coords(config, "hud.nethercoords.overworld",
 					floor(px * NETHER_SCALE), y, floor(pz * NETHER_SCALE)), DIM_COLOR));
-			lines.add(new Line(coords("hud.nethercoords.nether", floor(px), y, floor(pz)), NETHER_COLOR));
+			lines.add(new Line(coords(config, "hud.nethercoords.nether", floor(px), y, floor(pz)), NETHER_COLOR));
 		} else {
 			// ジ・エンドなど、ネザーと対応しない次元では現在の座標だけを表示する
-			lines.add(new Line(coords("hud.nethercoords.current", floor(px), y, floor(pz)), OTHER_COLOR));
+			lines.add(new Line(coords(config, "hud.nethercoords.current", floor(px), y, floor(pz)), OTHER_COLOR));
 		}
 
 		return lines;
 	}
 
-	private static Component coords(String key, int x, int y, int z) {
-		return Component.translatable(key, x, y, z);
+	/** 見出しは行の色、X・Y・Z の数値は設定の色で表示する */
+	private static Component coords(NetherCoordsConfig.Data config, String key, int x, int y, int z) {
+		return Component.translatable(key,
+				Component.literal(Integer.toString(x)).withColor(config.xRgb()),
+				Component.literal(Integer.toString(y)).withColor(config.yRgb()),
+				Component.literal(Integer.toString(z)).withColor(config.zRgb()));
 	}
 
 	private static int floor(double value) {
