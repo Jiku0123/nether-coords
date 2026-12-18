@@ -36,6 +36,8 @@ public final class NetherCoordsConfig {
 	private static Data current = new Data().sanitize();
 	private static FileTime lastModified;
 	private static int ticksUntilCheck;
+	/** 設定画面を開いている間はファイルからの再読み込みを止める */
+	private static boolean editing;
 
 	private NetherCoordsConfig() {
 	}
@@ -91,7 +93,8 @@ public final class NetherCoordsConfig {
 			return zRgb;
 		}
 
-		private Data sanitize() {
+		/** 値を補正し、描画用の値を計算し直す。値を書き換えたら必ず呼ぶ。 */
+		public Data sanitize() {
 			if (anchor == null) anchor = Anchor.TOP_LEFT;
 
 			if (Double.isNaN(backgroundOpacity)) backgroundOpacity = DEFAULT_BACKGROUND_OPACITY;
@@ -104,10 +107,40 @@ public final class NetherCoordsConfig {
 			zRgb = parseColor(zColor, DEFAULT_Z_COLOR, "zColor");
 			return this;
 		}
+
+		public Data copy() {
+			Data copy = new Data();
+			copy.anchor = anchor;
+			copy.offsetX = offsetX;
+			copy.offsetY = offsetY;
+			copy.backgroundOpacity = backgroundOpacity;
+			copy.xColor = xColor;
+			copy.yColor = yColor;
+			copy.zColor = zColor;
+			return copy.sanitize();
+		}
 	}
 
 	public static Data get() {
 		return current;
+	}
+
+	/** 設定を差し替える（保存はしない）。設定画面のプレビューに使う。 */
+	public static void set(Data data) {
+		current = data.sanitize();
+	}
+
+	/** 現在の設定をファイルに保存する */
+	public static void saveCurrent() {
+		save();
+	}
+
+	public static void setEditing(boolean value) {
+		editing = value;
+	}
+
+	public static Data defaults() {
+		return new Data().sanitize();
 	}
 
 	/** 起動時に呼ぶ。ファイルが無ければ既定値で作成する。 */
@@ -124,6 +157,7 @@ public final class NetherCoordsConfig {
 
 	/** 毎 tick 呼ぶ。一定間隔でファイルの更新を確認し、変わっていれば読み直す。 */
 	public static void tick() {
+		if (editing) return;
 		if (--ticksUntilCheck > 0) return;
 		ticksUntilCheck = RELOAD_CHECK_INTERVAL;
 
@@ -153,20 +187,25 @@ public final class NetherCoordsConfig {
 		}
 	}
 
-	/** "#RRGGBB" または "RRGGBB" を 0xRRGGBB に変換する。読めなければ既定値を使う。 */
-	private static int parseColor(String value, String fallback, String name) {
-		if (value != null) {
-			String hex = value.trim();
-			if (hex.startsWith("#")) hex = hex.substring(1);
+	/** "#RRGGBB" または "RRGGBB" を 0xRRGGBB に変換する。読めなければ null を返す。 */
+	public static Integer tryParseColor(String value) {
+		if (value == null) return null;
 
-			if (hex.length() == 6) {
-				try {
-					return Integer.parseInt(hex, 16);
-				} catch (NumberFormatException ignored) {
-					// 下で警告を出して既定値を使う
-				}
-			}
+		String hex = value.trim();
+		if (hex.startsWith("#")) hex = hex.substring(1);
+		if (hex.length() != 6) return null;
+
+		try {
+			return Integer.parseInt(hex, 16);
+		} catch (NumberFormatException e) {
+			return null;
 		}
+	}
+
+	/** 色を読み取る。読めなければ警告を出して既定値を使う。 */
+	private static int parseColor(String value, String fallback, String name) {
+		Integer rgb = tryParseColor(value);
+		if (rgb != null) return rgb;
 
 		LOGGER.warn("Invalid color for {}: \"{}\", using {}", name, value, fallback);
 		return Integer.parseInt(fallback.substring(1), 16);
