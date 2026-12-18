@@ -32,10 +32,11 @@ public class NetherCoordsClient implements ClientModInitializer {
 				InputConstants.KEY_N,
 				category
 		));
+		// 設定画面を開くキーは初期状態では割り当てない（操作設定で任意に割り当てる）
 		KeyMapping configKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
 				"key.nethercoords.config",
 				InputConstants.Type.KEYBOARD,
-				InputConstants.KEY_O,
+				InputConstants.UNKNOWN.getValue(),
 				category
 		));
 
