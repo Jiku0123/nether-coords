@@ -1,0 +1,9 @@
+{
+	"key.category.nethercoords.main": "Nether Coords",
+	"key.nethercoords.toggle": "Toggle coordinates HUD",
+	"hud.nethercoords.overworld": "Overworld: %s, %s, %s",
+	"hud.nethercoords.nether": "Nether: %s, %s, %s",
+	"hud.nethercoords.current": "Position: %s, %s, %s",
+	"message.nethercoords.shown": "Coordinates HUD: ON",
+	"message.nethercoords.hidden": "Coordinates HUD: OFF"
+}

@@ -1,0 +1,9 @@
+{
+	"key.category.nethercoords.main": "Nether Coords",
+	"key.nethercoords.toggle": "座標表示の切り替え",
+	"hud.nethercoords.overworld": "オーバーワールド: %s, %s, %s",
+	"hud.nethercoords.nether": "ネザー: %s, %s, %s",
+	"hud.nethercoords.current": "現在地: %s, %s, %s",
+	"message.nethercoords.shown": "座標表示: ON",
+	"message.nethercoords.hidden": "座標表示: OFF"
+}
