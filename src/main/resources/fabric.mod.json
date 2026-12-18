@@ -1,0 +1,24 @@
+{
+	"schemaVersion": 1,
+	"id": "nethercoords",
+	"version": "${version}",
+	"name": "Nether Coords",
+	"description": "Shows your Overworld coordinates and the matching Nether coordinates on the HUD.",
+	"authors": [
+		"Jiku0123"
+	],
+	"license": "CC0-1.0",
+	"icon": "assets/nethercoords/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"io.github.jiku0123.nethercoords.NetherCoordsClient"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
