@@ -14,7 +14,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 
 /**
  * クライアント側のエントリポイント。
- * HUD 要素とトグル用キーを登録する。
+ * HUD 要素と、表示切り替え・設定画面を開くキーを登録する。
  */
 public class NetherCoordsClient implements ClientModInitializer {
 	public static final String MOD_ID = "nethercoords";
@@ -32,9 +32,19 @@ public class NetherCoordsClient implements ClientModInitializer {
 				InputConstants.KEY_N,
 				category
 		));
+		KeyMapping configKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+				"key.nethercoords.config",
+				InputConstants.Type.KEYBOARD,
+				InputConstants.KEY_O,
+				category
+		));
 
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			NetherCoordsConfig.tick();
+
+			while (configKey.consumeClick()) {
+				client.setScreenAndShow(new NetherCoordsConfigScreen(null));
+			}
 
 			while (toggleKey.consumeClick()) {
 				hudVisible = !hudVisible;
