@@ -16,12 +16,18 @@ Minecraft 26.3 (Fabric) 用のクライアント専用 mod です。
 {
   "anchor": "TOP_LEFT",
   "offsetX": 4,
-  "offsetY": 4
+  "offsetY": 4,
+  "backgroundOpacity": 0.56,
+  "xColor": "#FF5555",
+  "yColor": "#55FF55",
+  "zColor": "#55FFFF"
 }
 ```
 
 - `anchor`: 表示の基準位置。`TOP_LEFT` `TOP_CENTER` `TOP_RIGHT` `MIDDLE_LEFT` `MIDDLE_RIGHT` `BOTTOM_LEFT` `BOTTOM_CENTER` `BOTTOM_RIGHT` のいずれか
 - `offsetX` / `offsetY`: 基準位置から画面の内側へずらす量（GUI スケール適用後のピクセル）。中央寄せのときは右・下方向へのずれ。負の値も使えます
+- `backgroundOpacity`: 背景の不透明度。`0.0`（透明）〜 `1.0`（真っ黒）
+- `xColor` / `yColor` / `zColor`: X・Y・Z の数値の文字色（`#RRGGBB`）。読めない値のときは既定の色になります
 
 ## 必要なもの
 
