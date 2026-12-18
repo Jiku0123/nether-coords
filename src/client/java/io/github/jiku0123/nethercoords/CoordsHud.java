@@ -54,7 +54,7 @@ public final class CoordsHud {
 
 		int textY = y + PADDING;
 		for (Line line : lines) {
-			graphics.text(font, line.text(), x + PADDING, textY, line.color());
+			graphics.text(font, line.text(), x + PADDING, textY, line.color(), true);
 			textY += font.lineHeight + LINE_SPACING;
 		}
 	}
