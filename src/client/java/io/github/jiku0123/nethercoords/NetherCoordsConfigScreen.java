@@ -146,7 +146,12 @@ public class NetherCoordsConfigScreen extends Screen {
 
 	@Override
 	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-		// 画面全体をぼかすと HUD のプレビューが見えなくなるので、設定欄の後ろだけを暗くする
+		if (minecraft.level == null) {
+			// タイトル画面の Mod Menu から開いたときは HUD が無いので、通常の背景を描く
+			super.extractBackground(graphics, mouseX, mouseY, partialTick);
+		}
+
+		// ゲーム中は画面全体をぼかすと HUD のプレビューが見えなくなるので、設定欄の後ろだけを暗くする
 		int top = firstRowY() - PANEL_PADDING - 14;
 		int bottom = firstRowY() + ROW_HEIGHT * ROW_LABELS.length + 6 + WIDGET_HEIGHT + PANEL_PADDING;
 		graphics.fill(labelX() - PANEL_PADDING, top, widgetX() + WIDGET_WIDTH + PANEL_PADDING, bottom, PANEL_COLOR);
