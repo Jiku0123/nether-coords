@@ -37,7 +37,7 @@ public final class CoordsHud {
 
 		Minecraft mc = Minecraft.getInstance();
 		LocalPlayer player = mc.player;
-		if (player == null || mc.level == null || mc.options.hideGui) return;
+		if (player == null || mc.level == null || mc.gui.hud.isHidden()) return;
 
 		List<Line> lines = buildLines(player, mc.level.dimension());
 		Font font = mc.font;
