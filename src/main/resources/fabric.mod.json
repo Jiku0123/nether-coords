@@ -13,6 +13,9 @@
 	"entrypoints": {
 		"client": [
 			"io.github.jiku0123.nethercoords.NetherCoordsClient"
+		],
+		"modmenu": [
+			"io.github.jiku0123.nethercoords.NetherCoordsModMenu"
 		]
 	},
 	"depends": {
@@ -20,5 +23,8 @@
 		"minecraft": "~26.3",
 		"java": ">=25",
 		"fabric-api": "*"
+	},
+	"suggests": {
+		"modmenu": "*"
 	}
 }
