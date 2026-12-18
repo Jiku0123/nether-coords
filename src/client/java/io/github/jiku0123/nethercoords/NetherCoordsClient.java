@@ -23,6 +23,8 @@ public class NetherCoordsClient implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
+		NetherCoordsConfig.load();
+
 		KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD_ID, "main"));
 		KeyMapping toggleKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
 				"key.nethercoords.toggle",
@@ -32,6 +34,8 @@ public class NetherCoordsClient implements ClientModInitializer {
 		));
 
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
+			NetherCoordsConfig.tick();
+
 			while (toggleKey.consumeClick()) {
 				hudVisible = !hudVisible;
 
